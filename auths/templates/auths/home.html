@@ -1,0 +1,76 @@
+{% extends "auths/index.html" %}
+{% block title %}
+  Navbar
+{% endblock %}
+
+{% block content %}
+
+<h1 class="text-center">Tweet Content</h1>
+<a href="{% url 'create' %}" class="btn btn-primary mx-3">Create a tweet</a>
+<hr>
+
+<div class="container row gap-3 mx-5 justify-content-center">
+
+  {% for tweet in tweets %}
+  <div class="card" style="width: 20rem;">
+    <div class="card-body">
+      <p class="card-title">User: {{ tweet.user.username }}</p>
+      <h2 class="card-text">{{ tweet.text }}</h2>
+      <h4 class="card-text">{{ tweet.description }}</h4>
+      <p>Category: {{ tweet.get_category_display }}</p>
+
+      <!-- Tweet Edit/Delete (only owner) -->
+      {% if tweet.user == user %}
+        <a href="{% url 'tweet_edit' tweet.id %}" class="btn btn-primary btn-sm">Edit</a>
+        <form method="post" action="{% url 'tweet_delete' tweet.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm"
+                  onclick="return confirm('Are you sure to delete this tweet?');">
+            Delete
+          </button>
+        </form>
+      {% endif %}
+
+      <hr>
+      <!-- Show existing comments -->
+      <h6>Comments:</h6>
+      {% for comment in tweet.comments.all %}
+        <p>
+          <b>{{ comment.user.username }}:</b> {{ comment.text }}
+        </p>
+        {% if comment.user == user %}
+          <!-- Edit Comment -->
+          <a href="{% url 'comment_edit' comment.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+
+          <!-- Delete Comment -->
+          <form method="post" action="{% url 'comment_delete' comment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm('Are you sure to delete this comment?');">
+              Delete
+            </button>
+          </form>
+        {% endif %}
+        
+      {% empty %}
+        <p>No comments yet.</p>
+      {% endfor %}
+
+      <hr>
+      <!-- Add new comment (only logged in user) -->
+      {% if user.is_authenticated %}
+      <form method="post" class="mt-2">
+          {% csrf_token %}
+          {{ form.text }}
+          <input type="hidden" name="tweet_id" value="{{ tweet.id }}">
+          <button type="submit" class="btn btn-success btn-sm mt-2 w-100">Add Comment</button>
+      </form>
+      {% else %}
+        <p><a href="{% url 'login' %}">Login</a> to comment</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "auths/index.html" %}
+
+{% block content %}
+  <h2 class="mx-4">Registration Form</h2>
+  <form method="post" class="mx-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Register</button>
+    <a href="{% url 'login' %}" class="btn btn-defult">I have a account</a>
+</form>
+{% endblock %}
